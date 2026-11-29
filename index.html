@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>回声行者 Echo Walker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="inkBleed" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="inkBleedSoft" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <g id="runnerShape">
+      <rect x="9" y="6" width="22" height="42" rx="11" fill="currentColor"/>
+      <circle cx="16" cy="24" r="2.4" fill="#04101f"/>
+      <circle cx="24" cy="24" r="2.4" fill="#04101f"/>
+    </g>
+  </defs>
+</svg>
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <!-- 启动动画 -->
+  <div id="splash">
+    <div class="splash-scan"></div>
+    <div class="splash-rings"><i></i><i></i><i></i></div>
+    <div class="splash-spark"></div>
+    <div class="splash-horizon"></div>
+    <div class="splash-runner" aria-hidden="true">
+      <svg class="runner e3" viewBox="0 0 40 56"><use href="#runnerShape"/></svg>
+      <svg class="runner e2" viewBox="0 0 40 56"><use href="#runnerShape"/></svg>
+      <svg class="runner e1" viewBox="0 0 40 56"><use href="#runnerShape"/></svg>
+      <svg class="runner lead" viewBox="0 0 40 56"><use href="#runnerShape"/></svg>
+    </div>
+    <div class="splash-inner">
+      <h1 class="splash-logo">
+        <span>回<i class="splash-ink d1"></i><i class="splash-ink d2"></i></span>
+        <span>声<i class="splash-ink d3"></i></span>
+        <span>行<i class="splash-ink d4"></i></span>
+        <span>者<i class="splash-ink d5"></i></span>
+      </h1>
+      <div class="splash-sub">E C H O &nbsp; W A L K E R</div>
+      <div class="splash-line"></div>
+      <div class="splash-tag">你的每一步都会留下回声</div>
+      <div class="splash-skip">点击任意处继续</div>
+    </div>
+  </div>
+
+  <div id="ui">
+    <!-- 全屏引导 -->
+    <div class="panel" id="fsPanel">
+      <h2>建议全屏游玩</h2>
+      <p class="fs-text">本游戏为横版关卡设计，<b>全屏模式</b>下视野完整、体验最佳。</p>
+      <div class="btn-col">
+        <button class="btn primary" data-act="fs-go">⛶ 进入全屏并继续</button>
+        <button class="btn" data-act="fs-skip">▭ 暂不，使用窗口模式</button>
+      </div>
+      <p class="credit">游戏中随时按 <b>F</b> 键切换全屏</p>
+    </div>
+
+    <!-- 标题 -->
+    <div class="panel" id="titlePanel">
+      <div class="logo">
+        <h1>回声行者</h1>
+        <div class="logo-sub">E C H O &nbsp; W A L K E R</div>
+        <div class="logo-line"></div>
+        <p class="tagline">你的每一步都会留下回声 ——<br>与过去的自己并肩闯关</p>
+      </div>
+      <div class="btn-col">
+        <button class="btn primary" data-act="start">▶ 开始游戏</button>
+        <button class="btn" data-act="continue" id="btnContinue">↩ 继续冒险</button>
+        <button class="btn" data-act="help">? 操作说明</button>
+        <button class="btn" data-act="fullscreen" id="btnFullscreen">⛶ 全屏（F）</button>
+        <button class="btn mute-btn" data-act="mute">🔊 声音：开</button>
+      </div>
+      <p class="credit">网页平台 · HTML5 Canvas · 零外部素材</p>
+    </div>
+
+    <!-- 选关 -->
+    <div class="panel" id="levelPanel">
+      <h2>选择关卡</h2>
+      <div id="levelGrid"></div>
+      <button class="btn" data-act="back">← 返回</button>
+    </div>
+
+    <!-- 说明 -->
+    <div class="panel help" id="helpPanel">
+      <h2>操作说明</h2>
+      <div class="help-body">
+        <table>
+          <tr><td>← → / A D</td><td>移动</td></tr>
+          <tr><td>空格 / ↑ / W</td><td>跳跃（长按跳得更高）</td></tr>
+          <tr><td>E</td><td>释放回声</td></tr>
+          <tr><td>R</td><td>重开本关</td></tr>
+          <tr><td>Esc</td><td>暂停</td></tr>
+        </table>
+        <h3>回声法则</h3>
+        <p>按下 <b>E</b> 的瞬间，一个回声会从你<b>本段出发的起点</b>出现，<b>从头重演</b>你此后的每一个动作 —— 包括你踩过的机关、跳过的尖刺。</p>
+        <ul>
+          <li>回声能踩压力板、触发弹簧，但会被激光门挡住、被尖刺消散。</li>
+          <li>每关可释放的回声数量有限，看顶部的水晶图标。</li>
+          <li>回声重演完会<b>永远停在终点站姿</b> —— 站在压力板上按 E，它会替你一直踩着。</li>
+          <li>压力板被踩住时激光门开启；离板后门有约 0.6 秒延迟才彻底关闭 —— 那是冲门的窗口。</li>
+          <li>被尖刺击中会从头再来，回声也会全部消散。</li>
+        </ul>
+        <p class="tip">💡 核心技巧：先规划"过去的自己"要走的路线，再按 E 让它成真。</p>
+        <p class="tip">💡 等门开启时记得<b>松开方向键站定</b> —— 顶着关闭的门推进，回声重演时会比你超前、错过机关。</p>
+      </div>
+      <button class="btn" data-act="back">← 返回</button>
+    </div>
+
+    <!-- 暂停 -->
+    <div class="panel" id="pausePanel">
+      <h2>已暂停</h2>
+      <div class="btn-col">
+        <button class="btn primary" data-act="resume">▶ 继续</button>
+        <button class="btn" data-act="retry">↺ 重玩本关</button>
+        <button class="btn" data-act="levels">▦ 选择关卡</button>
+        <button class="btn mute-btn" data-act="mute">🔊 声音：开</button>
+        <button class="btn" data-act="title">⌂ 回到标题</button>
+      </div>
+    </div>
+
+    <!-- 过关 -->
+    <div class="panel" id="clearPanel">
+      <h2 id="clearTitle">通关！</h2>
+      <div class="stats" id="clearStats"></div>
+      <div class="btn-col">
+        <button class="btn primary" id="btnNext" data-act="next">下一关 ▶</button>
+        <button class="btn" data-act="retry">↺ 重玩本关</button>
+        <button class="btn" data-act="levels">▦ 选择关卡</button>
+      </div>
+    </div>
+
+    <!-- 通关 -->
+    <div class="panel" id="winPanel">
+      <h2 class="win-title">✦ 通关 ✦</h2>
+      <p class="win-text">十八个回声，十八段旅程。<br>感谢你和过去的每一次自己。</p>
+      <div class="stats" id="winStats"></div>
+      <div class="btn-col">
+        <button class="btn primary" data-act="restart">↺ 从头再来</button>
+        <button class="btn" data-act="title">⌂ 回到标题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 触屏控制 -->
+  <div id="touch">
+    <div class="t-cluster">
+      <button id="tLeft" class="t-btn">◀</button>
+      <button id="tRight" class="t-btn">▶</button>
+    </div>
+    <div class="t-cluster">
+      <button id="tEcho" class="t-btn echo">E</button>
+      <button id="tJump" class="t-btn jump">▲</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# 参赛压缩包（提交产物，不入库）
+*.zip
+
+# 系统与编辑器
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+
+# 录屏与构建产物
+renders/
+dist/
+.videotmp/
+.videowork/
+
+# 演示视频（提交时单独随 ZIP 附上）
+*.mp4
