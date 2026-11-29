@@ -18,6 +18,7 @@
     hudFlash: 0,
     deathTimer: 0,
     clearDelay: 0,
+    clearShown: false,
     timeScale: 1,
     acc: 0,
     lastTs: 0,
@@ -284,6 +285,7 @@
           FX.addFlash(0.3, '140,250,255');
           game.state = 'clear';
           game.clearDelay = 0.75;
+          game.clearShown = false;
           break;
       }
     }
@@ -336,7 +338,9 @@
     }
     if (game.state === 'clear') {
       game.clearDelay -= dt;
-      if (game.clearDelay <= 0 && !$('clearPanel').classList.contains('show')) {
+      /* 只自动弹一次：否则玩家点“选择关卡”后会被立刻弹回结算面板 */
+      if (game.clearDelay <= 0 && !game.clearShown) {
+        game.clearShown = true;
         showClear();
       }
       if ($('clearPanel').classList.contains('show')) simTick();
